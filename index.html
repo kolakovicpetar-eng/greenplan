@@ -1,0 +1,1506 @@
+<!DOCTYPE html>
+<html lang="hr" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GreenPlan — Krajobrazna arhitektura i prostorno planiranje</title>
+  <meta name="description" content="GreenPlan — stručnjaci za krajobraznu arhitekturu i prostorno planiranje u Zagrebu i okolici. Privatni vrtovi, javni parkovi, prostorni planovi." />
+
+  <!-- Canela Text Trial (CDNFonts) -->
+  <link href="https://fonts.cdnfonts.com/css/canela-text-trial" rel="stylesheet" />
+  <!-- Inter body font (Google Fonts) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            forest:  '#2D6A4F',
+            accent:  '#52B788',
+            dark:    '#1B2A24',
+            offwhite:'#F4F4F0',
+            gold:    '#C9A84C',
+            'forest-light': '#F0F7F4',
+          },
+          fontFamily: {
+            serif: ['Canela Text Trial', 'Georgia', 'serif'],
+            sans:  ['Inter', 'system-ui', 'sans-serif'],
+          },
+          letterSpacing: {
+            widest2: '0.2em',
+          },
+        },
+      },
+    }
+  </script>
+
+  <style>
+    /* ── Base ── */
+    *, *::before, *::after { box-sizing: border-box; }
+    html { font-family: 'Inter', system-ui, sans-serif; }
+
+    /* ── Fade-in utility ── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.75s ease, transform 0.75s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: none;
+    }
+    .reveal-delay-1 { transition-delay: 0.1s; }
+    .reveal-delay-2 { transition-delay: 0.22s; }
+    .reveal-delay-3 { transition-delay: 0.36s; }
+    .reveal-delay-4 { transition-delay: 0.50s; }
+
+    /* ── Hero text stagger (on-load) ── */
+    .hero-tag  { opacity:0; transform:translateY(16px); animation: fadeUp 0.7s 0.2s ease forwards; }
+    .hero-h1   { opacity:0; transform:translateY(24px); animation: fadeUp 0.9s 0.45s ease forwards; }
+    .hero-sub  { opacity:0; transform:translateY(16px); animation: fadeUp 0.8s 0.75s ease forwards; }
+    .hero-btns { opacity:0; transform:translateY(16px); animation: fadeUp 0.8s 1.00s ease forwards; }
+
+    @keyframes fadeUp {
+      to { opacity:1; transform:none; }
+    }
+
+    /* ── Scroll bounce ── */
+    @keyframes bounce {
+      0%,100% { transform: translateY(0); }
+      50%      { transform: translateY(8px); }
+    }
+    .bounce { animation: bounce 1.6s ease-in-out infinite; }
+
+    /* ── Navbar transition ── */
+    #navbar {
+      transition: background 0.35s ease, box-shadow 0.35s ease;
+    }
+    #navbar.scrolled {
+      background: rgba(255,255,255,0.97) !important;
+      box-shadow: 0 2px 20px rgba(0,0,0,0.08);
+    }
+    #navbar.scrolled .nav-logo   { color: #1B2A24; }
+    #navbar.scrolled .nav-link   { color: #1B2A24; }
+    #navbar.scrolled .nav-cta    { background:#2D6A4F; color:#fff; }
+
+    /* ── Step connector line ── */
+    @media (max-width: 1023px) {
+      .step-line::after { display: none; }
+    }
+    .step-line::after {
+      content: '';
+      position: absolute;
+      top: 28px;
+      left: 50%;
+      width: 100%;
+      height: 1px;
+      background: linear-gradient(90deg, #52B788, #C9A84C44);
+    }
+    .step-wrap:last-child .step-line::after { display: none; }
+
+    /* ── Services Carousel ── */
+    #svc-viewport { overflow: hidden; }
+    #svc-track {
+      display: flex;
+      gap: 24px;
+      will-change: transform;
+      transition: transform 0.55s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+    .svc-card {
+      flex-shrink: 0;
+      border-radius: 1rem;
+      overflow: hidden;
+      border: 1px solid rgba(27,42,36,0.07);
+      transition: box-shadow 0.35s ease, transform 0.35s ease;
+      background: #F4F4F0;
+    }
+    .svc-card:hover { transform: translateY(-5px); box-shadow: 0 22px 44px rgba(27,42,36,0.11); }
+    .svc-img { transition: transform 0.55s ease; display: block; }
+    .svc-card:hover .svc-img { transform: scale(1.05); }
+
+    /* Pagination dots */
+    .svc-dot, .proj-dot {
+      display: inline-block;
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      border: 1.5px solid #C9A84C;
+      background: #F4F4F0;
+      cursor: pointer;
+      transition: background 0.25s ease, border-color 0.25s ease, transform 0.25s ease;
+      flex-shrink: 0;
+    }
+    .svc-dot.active, .proj-dot.active {
+      background: #2D6A4F;
+      border-color: #2D6A4F;
+      transform: scale(1.3);
+    }
+
+    /* ── Project cards ── */
+    .proj-card { overflow: hidden; border-radius: 1rem; background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,0.06); transition: box-shadow 0.3s ease; }
+    .proj-card:hover { box-shadow: 0 18px 40px rgba(0,0,0,0.12); }
+    .proj-card img { transition: transform 0.5s ease; display: block; }
+    .proj-card:hover img { transform: scale(1.04); }
+
+    /* Desktop: 3-column wrapping flex grid */
+    @media (min-width: 768px) {
+      #proj-track { display: flex; flex-wrap: wrap; gap: 32px; }
+      .proj-card { width: calc((100% - 64px) / 3); }
+    }
+
+    /* Mobile: single-card carousel (JS drives translateX) */
+    @media (max-width: 767px) {
+      #proj-viewport { overflow: hidden; }
+      #proj-track {
+        display: flex; flex-wrap: nowrap; gap: 0;
+        will-change: transform;
+        transition: transform 0.55s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      }
+      .proj-card { flex-shrink: 0; }
+    }
+
+    /* ── Gold underline on headings ── */
+    .gold-line {
+      display: inline-block;
+      position: relative;
+    }
+    .gold-line::after {
+      content: '';
+      display: block;
+      width: 48px;
+      height: 2px;
+      background: #C9A84C;
+      margin: 12px auto 0;
+    }
+
+    /* ── Mobile menu ── */
+    #mobile-menu {
+      transition: max-height 0.35s ease, opacity 0.35s ease;
+      max-height: 0;
+      opacity: 0;
+      overflow: hidden;
+    }
+    #mobile-menu.open {
+      max-height: 400px;
+      opacity: 1;
+    }
+
+    /* ── Input focus ── */
+    .gp-input:focus {
+      outline: none;
+      border-color: #52B788;
+      box-shadow: 0 0 0 3px rgba(82,183,136,0.18);
+    }
+
+    /* ── Testimonial card ── */
+    .testi-card {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.1);
+      backdrop-filter: blur(4px);
+    }
+
+    /* ── Stat divider ── */
+    .stat-div {
+      width: 1px;
+      height: 40px;
+      background: linear-gradient(180deg, transparent, #C9A84C, transparent);
+    }
+  </style>
+</head>
+
+<body class="bg-white text-dark font-sans antialiased">
+
+<!-- ═══════════════════════════════════════════
+     [01] NAVBAR
+════════════════════════════════════════════ -->
+<nav id="navbar" class="fixed top-0 left-0 right-0 z-50 bg-transparent">
+  <div class="max-w-7xl mx-auto px-6 lg:px-10">
+    <div class="flex items-center justify-between h-20">
+
+      <!-- Logo -->
+      <a href="#" class="nav-logo font-serif text-2xl font-semibold text-white tracking-wide">
+        Green<span class="text-accent">Plan</span>
+      </a>
+
+      <!-- Desktop nav -->
+      <div class="hidden md:flex items-center gap-8">
+        <a href="#usluge"   class="nav-link text-white/85 hover:text-white text-sm font-medium tracking-wide transition-colors">Usluge</a>
+        <a href="#projekti" class="nav-link text-white/85 hover:text-white text-sm font-medium tracking-wide transition-colors">Projekti</a>
+        <a href="#o-nama"   class="nav-link text-white/85 hover:text-white text-sm font-medium tracking-wide transition-colors">O nama</a>
+        <a href="#blog"     class="nav-link text-white/85 hover:text-white text-sm font-medium tracking-wide transition-colors">Blog</a>
+        <a href="#kontakt"  class="nav-cta ml-2 px-5 py-2.5 bg-forest text-white text-sm font-medium rounded-lg hover:bg-accent transition-colors">
+          Kontakt
+        </a>
+      </div>
+
+      <!-- Hamburger -->
+      <button id="hamburger" class="md:hidden text-white p-2 rounded-md" aria-label="Izbornik">
+        <svg id="ham-icon" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <line x1="3" y1="6" x2="21" y2="6"/>
+          <line x1="3" y1="12" x2="21" y2="12"/>
+          <line x1="3" y1="18" x2="21" y2="18"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Mobile menu -->
+  <div id="mobile-menu" class="md:hidden bg-dark/97 backdrop-blur px-6 pb-4">
+    <div class="flex flex-col gap-1 pt-2">
+      <a href="#usluge"   class="text-white/80 hover:text-white py-3 text-sm font-medium border-b border-white/10 transition-colors">Usluge</a>
+      <a href="#projekti" class="text-white/80 hover:text-white py-3 text-sm font-medium border-b border-white/10 transition-colors">Projekti</a>
+      <a href="#o-nama"   class="text-white/80 hover:text-white py-3 text-sm font-medium border-b border-white/10 transition-colors">O nama</a>
+      <a href="#blog"     class="text-white/80 hover:text-white py-3 text-sm font-medium border-b border-white/10 transition-colors">Blog</a>
+      <a href="#kontakt"  class="mt-3 text-center px-5 py-3 bg-forest text-white text-sm font-medium rounded-lg">Kontakt</a>
+    </div>
+  </div>
+</nav>
+
+
+<!-- ═══════════════════════════════════════════
+     [02] HERO
+════════════════════════════════════════════ -->
+<section id="hero" class="relative h-screen min-h-[600px] flex items-center justify-center overflow-hidden">
+
+  <!-- Background video -->
+  <div class="absolute inset-0 overflow-hidden">
+    <video
+      autoplay
+      loop
+      muted
+      playsinline
+      disablepictureinpicture
+      class="absolute inset-0 w-full h-full object-cover object-center"
+      style="filter: blur(3px); transform: scale(1.06);"
+    >
+      <source src="hero_video.mp4" type="video/mp4" />
+    </video>
+    <!-- Overlay gradient -->
+    <div class="absolute inset-0" style="background: linear-gradient(135deg, rgba(27,42,36,0.76) 0%, rgba(0,0,0,0.52) 60%, rgba(45,106,79,0.38) 100%);"></div>
+  </div>
+
+  <!-- Decorative corner accent -->
+  <div class="absolute bottom-0 left-0 w-64 h-64 opacity-10" style="background: radial-gradient(circle at bottom left, #52B788, transparent 70%);"></div>
+
+  <!-- Content -->
+  <div class="relative z-10 max-w-4xl mx-auto px-6 text-center">
+
+    <!-- Small label -->
+    <div class="hero-tag inline-flex items-center gap-2 mb-8">
+      <span class="block w-8 h-px bg-gold"></span>
+      <span class="text-gold text-xs font-medium tracking-widest2 uppercase">Zagreb · Hrvatska</span>
+      <span class="block w-8 h-px bg-gold"></span>
+    </div>
+
+    <!-- H1 -->
+    <h1 class="hero-h1 font-serif text-white leading-tight mb-6">
+      <span class="block text-5xl sm:text-6xl lg:text-7xl font-semibold">Prostor koji govori.</span>
+      <span class="block text-5xl sm:text-6xl lg:text-7xl font-normal italic mt-1" style="color: #b8ddc8;">Planirano do detalja.</span>
+    </h1>
+
+    <!-- Subtitle -->
+    <p class="hero-sub text-white/80 text-lg sm:text-xl font-light max-w-2xl mx-auto mb-10 leading-relaxed">
+      Krajobrazna arhitektura i prostorno planiranje za privatne i institucionalne klijente.
+    </p>
+
+    <!-- CTA Buttons -->
+    <div class="hero-btns flex flex-col sm:flex-row gap-4 justify-center">
+      <a href="#usluge" class="px-7 py-4 bg-forest text-white font-medium rounded-lg hover:bg-accent transition-all hover:scale-[1.02] shadow-lg shadow-forest/30">
+        Uređenje vanjskog prostora <span class="ml-1">→</span>
+      </a>
+      <a href="#usluge" class="px-7 py-4 border border-white/60 text-white font-medium rounded-lg hover:bg-white/10 hover:border-white transition-all hover:scale-[1.02] backdrop-blur-sm">
+        Prostorno planiranje <span class="ml-1">→</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- Scroll indicator -->
+  <div class="absolute bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 bounce">
+    <span class="text-white/50 text-xs tracking-widest uppercase">Scroll</span>
+    <svg width="20" height="20" fill="none" stroke="rgba(255,255,255,0.5)" stroke-width="2" stroke-linecap="round">
+      <polyline points="4,8 10,14 16,8"/>
+    </svg>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════
+     [03] SOCIAL PROOF BAR
+════════════════════════════════════════════ -->
+<section class="bg-dark py-10">
+  <div class="max-w-5xl mx-auto px-6">
+    <div class="flex flex-wrap items-center justify-center gap-8 md:gap-0 md:divide-x-0">
+
+      <!-- Stat 1 -->
+      <div class="flex flex-col items-center px-10 reveal">
+        <span class="font-serif text-4xl font-semibold text-white">10<span class="text-gold">+</span></span>
+        <span class="text-white/50 text-xs tracking-widest uppercase mt-1">Godina iskustva</span>
+      </div>
+
+      <div class="stat-div hidden md:block reveal reveal-delay-1"></div>
+
+      <!-- Stat 2 -->
+      <div class="flex flex-col items-center px-10 reveal reveal-delay-1">
+        <span class="font-serif text-4xl font-semibold text-white">150<span class="text-gold">+</span></span>
+        <span class="text-white/50 text-xs tracking-widest uppercase mt-1">Završenih projekata</span>
+      </div>
+
+      <div class="stat-div hidden md:block reveal reveal-delay-2"></div>
+
+      <!-- Stat 3 -->
+      <div class="flex flex-col items-center px-10 reveal reveal-delay-2">
+        <svg class="mb-2" width="22" height="22" fill="none" stroke="#C9A84C" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/>
+          <circle cx="12" cy="9" r="2.5"/>
+        </svg>
+        <span class="text-white/80 text-sm font-medium">Zagreb i okolica</span>
+        <span class="text-white/40 text-xs mt-0.5">Lokalna prisutnost</span>
+      </div>
+
+      <div class="stat-div hidden md:block reveal reveal-delay-3"></div>
+
+      <!-- Stat 4 -->
+      <div class="flex flex-col items-center px-10 reveal reveal-delay-3">
+        <svg class="mb-2" width="22" height="22" fill="none" stroke="#C9A84C" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+          <circle cx="9" cy="7" r="4"/>
+          <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+          <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+        </svg>
+        <span class="text-white/80 text-sm font-medium">Lokalni stručnjaci</span>
+        <span class="text-white/40 text-xs mt-0.5">Certificirani tim</span>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════
+     [04] SERVICES CAROUSEL
+════════════════════════════════════════════ -->
+<section id="usluge" class="py-24 bg-white">
+  <div class="max-w-7xl mx-auto px-6 lg:px-10">
+
+    <!-- Section heading -->
+    <div class="text-center mb-16 reveal">
+      <span class="text-xs font-medium tracking-widest2 uppercase text-accent">Naše usluge</span>
+      <h2 class="font-serif text-4xl lg:text-5xl text-dark mt-3 gold-line">Što radimo</h2>
+    </div>
+
+    <!-- Carousel wrapper: [prev arrow] [viewport] [next arrow] -->
+    <div class="flex items-center gap-4 lg:gap-5 reveal">
+
+      <!-- Prev arrow (desktop only) -->
+      <button id="svc-prev" aria-label="Prethodna usluga" disabled
+        class="hidden lg:flex w-11 h-11 flex-shrink-0 rounded-full border border-dark/15 bg-white items-center justify-center text-dark/40 hover:border-forest hover:text-forest hover:shadow-sm transition-all duration-200 disabled:opacity-20 disabled:pointer-events-none">
+        <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="9 3 3 8 9 13"/>
+        </svg>
+      </button>
+
+      <!-- Viewport (overflow clip) -->
+      <div id="svc-viewport" class="flex-1 min-w-0">
+        <div id="svc-track">
+
+          <!-- Card 1: Koncept uređenja vanjskog prostora -->
+          <div class="svc-card">
+            <div class="overflow-hidden" style="height:210px;">
+              <img src="https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=800&q=80"
+                alt="Koncept uređenja vanjskog prostora" class="svc-img w-full h-full object-cover" loading="lazy" />
+            </div>
+            <div class="p-6">
+              <h3 class="font-serif text-lg text-dark font-semibold leading-snug mb-4">
+                Koncept uređenja vanjskog prostora
+              </h3>
+              <div class="w-7 h-px mb-5" style="background:#C9A84C;opacity:0.65;"></div>
+              <a href="#kontakt" class="group inline-flex items-center gap-2 text-forest text-sm font-medium hover:gap-3 transition-all">
+                Saznaj više
+                <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                  class="group-hover:translate-x-1 transition-transform"><path d="M2 6.5h8M7 2.5l4 4-4 4"/></svg>
+              </a>
+            </div>
+          </div>
+
+          <!-- Card 2: Održavanje i uređenje vanjskog prostora -->
+          <!-- swap src with own project photo when available -->
+          <div class="svc-card">
+            <div class="overflow-hidden" style="height:210px;">
+              <img src="https://images.unsplash.com/photo-1523348837708-15d4a09cfac2?w=800&q=80"
+                alt="Održavanje i uređenje vanjskog prostora" class="svc-img w-full h-full object-cover" loading="lazy" />
+            </div>
+            <div class="p-6">
+              <h3 class="font-serif text-lg text-dark font-semibold leading-snug mb-4">
+                Održavanje i uređenje vanjskog prostora
+              </h3>
+              <div class="w-7 h-px mb-5" style="background:#C9A84C;opacity:0.65;"></div>
+              <a href="#kontakt" class="group inline-flex items-center gap-2 text-forest text-sm font-medium hover:gap-3 transition-all">
+                Saznaj više
+                <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                  class="group-hover:translate-x-1 transition-transform"><path d="M2 6.5h8M7 2.5l4 4-4 4"/></svg>
+              </a>
+            </div>
+          </div>
+
+          <!-- Card 3: 3D modeliranje i 3D vizualizacije -->
+          <div class="svc-card">
+            <div class="overflow-hidden" style="height:210px;">
+              <img src="https://images.unsplash.com/photo-1503387762-592deb58ef4e?w=800&q=80"
+                alt="3D modeliranje i 3D vizualizacije" class="svc-img w-full h-full object-cover" loading="lazy" />
+            </div>
+            <div class="p-6">
+              <h3 class="font-serif text-lg text-dark font-semibold leading-snug mb-4">
+                3D modeliranje i 3D vizualizacije
+              </h3>
+              <div class="w-7 h-px mb-5" style="background:#C9A84C;opacity:0.65;"></div>
+              <a href="#kontakt" class="group inline-flex items-center gap-2 text-forest text-sm font-medium hover:gap-3 transition-all">
+                Saznaj više
+                <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                  class="group-hover:translate-x-1 transition-transform"><path d="M2 6.5h8M7 2.5l4 4-4 4"/></svg>
+              </a>
+            </div>
+          </div>
+
+          <!-- Card 4: Prostorno planiranje -->
+          <div class="svc-card">
+            <div class="overflow-hidden" style="height:210px;">
+              <img src="https://images.unsplash.com/photo-1486325212027-8081e485255e?w=800&q=80"
+                alt="Prostorno planiranje" class="svc-img w-full h-full object-cover" loading="lazy" />
+            </div>
+            <div class="p-6">
+              <h3 class="font-serif text-lg text-dark font-semibold leading-snug mb-4">
+                Prostorno planiranje
+              </h3>
+              <div class="w-7 h-px mb-5" style="background:#C9A84C;opacity:0.65;"></div>
+              <a href="#kontakt" class="group inline-flex items-center gap-2 text-forest text-sm font-medium hover:gap-3 transition-all">
+                Saznaj više
+                <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                  class="group-hover:translate-x-1 transition-transform"><path d="M2 6.5h8M7 2.5l4 4-4 4"/></svg>
+              </a>
+            </div>
+          </div>
+
+          <!-- Card 5: Fotogrametrija i fotodokumentacija bespilotnim letjelicama -->
+          <div class="svc-card">
+            <div class="overflow-hidden" style="height:210px;">
+              <img src="https://images.unsplash.com/photo-1473968512647-3e447244af8f?w=800&q=80"
+                alt="Fotogrametrija i fotodokumentacija bespilotnim letjelicama" class="svc-img w-full h-full object-cover" loading="lazy" />
+            </div>
+            <div class="p-6">
+              <h3 class="font-serif text-lg text-dark font-semibold leading-snug mb-4">
+                Fotogrametrija i fotodokumentacija bespilotnim letjelicama
+              </h3>
+              <div class="w-7 h-px mb-5" style="background:#C9A84C;opacity:0.65;"></div>
+              <a href="#kontakt" class="group inline-flex items-center gap-2 text-forest text-sm font-medium hover:gap-3 transition-all">
+                Saznaj više
+                <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                  class="group-hover:translate-x-1 transition-transform"><path d="M2 6.5h8M7 2.5l4 4-4 4"/></svg>
+              </a>
+            </div>
+          </div>
+
+          <!-- Card 6: Zelena infrastruktura -->
+          <div class="svc-card">
+            <div class="overflow-hidden" style="height:210px;">
+              <img src="https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=800&q=80"
+                alt="Zelena infrastruktura" class="svc-img w-full h-full object-cover" loading="lazy" />
+            </div>
+            <div class="p-6">
+              <h3 class="font-serif text-lg text-dark font-semibold leading-snug mb-4">
+                Zelena infrastruktura
+              </h3>
+              <div class="w-7 h-px mb-5" style="background:#C9A84C;opacity:0.65;"></div>
+              <a href="#kontakt" class="group inline-flex items-center gap-2 text-forest text-sm font-medium hover:gap-3 transition-all">
+                Saznaj više
+                <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                  class="group-hover:translate-x-1 transition-transform"><path d="M2 6.5h8M7 2.5l4 4-4 4"/></svg>
+              </a>
+            </div>
+          </div>
+
+        </div><!-- /svc-track -->
+      </div><!-- /svc-viewport -->
+
+      <!-- Next arrow (desktop only) -->
+      <button id="svc-next" aria-label="Sljedeća usluga"
+        class="hidden lg:flex w-11 h-11 flex-shrink-0 rounded-full border border-dark/15 bg-white items-center justify-center text-dark/40 hover:border-forest hover:text-forest hover:shadow-sm transition-all duration-200 disabled:opacity-20 disabled:pointer-events-none">
+        <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="5 3 11 8 5 13"/>
+        </svg>
+      </button>
+
+    </div><!-- /carousel flex -->
+
+    <!-- Mobile-only: arrows + pagination dots -->
+    <div id="svc-mobile-nav" class="lg:hidden flex items-center justify-center gap-5 mt-7">
+
+      <!-- Prev (mobile) -->
+      <button id="svc-mob-prev" aria-label="Prethodna usluga" disabled
+        class="flex w-9 h-9 flex-shrink-0 rounded-full border border-dark/15 bg-white items-center justify-center text-dark/40 hover:border-forest hover:text-forest transition-all duration-200 disabled:opacity-20 disabled:pointer-events-none">
+        <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="8 2 2 7 8 12"/>
+        </svg>
+      </button>
+
+      <!-- Dots -->
+      <div class="flex items-center gap-2.5">
+        <span class="svc-dot active" data-idx="0" role="button" aria-label="Kartica 1"></span>
+        <span class="svc-dot" data-idx="1" role="button" aria-label="Kartica 2"></span>
+        <span class="svc-dot" data-idx="2" role="button" aria-label="Kartica 3"></span>
+        <span class="svc-dot" data-idx="3" role="button" aria-label="Kartica 4"></span>
+        <span class="svc-dot" data-idx="4" role="button" aria-label="Kartica 5"></span>
+        <span class="svc-dot" data-idx="5" role="button" aria-label="Kartica 6"></span>
+      </div>
+
+      <!-- Next (mobile) -->
+      <button id="svc-mob-next" aria-label="Sljedeća usluga"
+        class="flex w-9 h-9 flex-shrink-0 rounded-full border border-dark/15 bg-white items-center justify-center text-dark/40 hover:border-forest hover:text-forest transition-all duration-200 disabled:opacity-20 disabled:pointer-events-none">
+        <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="4 2 10 7 4 12"/>
+        </svg>
+      </button>
+
+    </div><!-- /mobile nav -->
+  </div>
+</section>
+
+
+
+
+<!-- ═══════════════════════════════════════════
+     [05] HOW WE WORK
+════════════════════════════════════════════ -->
+<section class="py-24 bg-offwhite">
+  <div class="max-w-7xl mx-auto px-6 lg:px-10">
+
+    <!-- Heading -->
+    <div class="text-center mb-16 reveal">
+      <span class="text-xs font-medium tracking-widest2 uppercase text-accent">Naš proces</span>
+      <h2 class="font-serif text-4xl lg:text-5xl text-dark mt-3 gold-line">Kako radimo</h2>
+    </div>
+
+    <!-- Steps -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10 lg:gap-6">
+
+      <!-- Step 1 -->
+      <div class="step-wrap relative flex flex-col items-center text-center reveal reveal-delay-1">
+        <div class="step-line relative w-full flex justify-center mb-1 lg:mb-6">
+          <div class="relative z-10 w-14 h-14 rounded-full border-2 border-accent flex items-center justify-center bg-white shadow-md">
+            <svg width="24" height="24" fill="none" stroke="#2D6A4F" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+            </svg>
+          </div>
+        </div>
+        <span class="font-serif text-6xl font-bold text-accent/15 leading-none mb-3 lg:mb-4 select-none">1</span>
+        <h3 class="font-serif text-xl font-semibold text-dark mb-2">Konsultacija</h3>
+        <p class="text-dark/55 text-sm leading-relaxed">Saslušamo vaše potrebe, ciljeve i viziju prostora koji želite urediti ili planirati.</p>
+      </div>
+
+      <!-- Step 2 -->
+      <div class="step-wrap relative flex flex-col items-center text-center reveal reveal-delay-2">
+        <div class="step-line relative w-full flex justify-center mb-1 lg:mb-6">
+          <div class="relative z-10 w-14 h-14 rounded-full border-2 border-accent flex items-center justify-center bg-white shadow-md">
+            <svg width="24" height="24" fill="none" stroke="#2D6A4F" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"/>
+              <path d="m21 21-4.35-4.35"/>
+            </svg>
+          </div>
+        </div>
+        <span class="font-serif text-6xl font-bold text-accent/15 leading-none mb-3 lg:mb-4 select-none">2</span>
+        <h3 class="font-serif text-xl font-semibold text-dark mb-2">Analiza</h3>
+        <p class="text-dark/55 text-sm leading-relaxed">Procjenjujemo prostor, dokumentaciju i regulativne okvire releventne za vaš projekt.</p>
+      </div>
+
+      <!-- Step 3 -->
+      <div class="step-wrap relative flex flex-col items-center text-center reveal reveal-delay-3">
+        <div class="step-line relative w-full flex justify-center mb-1 lg:mb-6">
+          <div class="relative z-10 w-14 h-14 rounded-full border-2 border-accent flex items-center justify-center bg-white shadow-md">
+            <svg width="24" height="24" fill="none" stroke="#2D6A4F" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+              <polyline points="14 2 14 8 20 8"/>
+              <line x1="16" y1="13" x2="8" y2="13"/>
+              <line x1="16" y1="17" x2="8" y2="17"/>
+              <polyline points="10 9 9 9 8 9"/>
+            </svg>
+          </div>
+        </div>
+        <span class="font-serif text-6xl font-bold text-accent/15 leading-none mb-3 lg:mb-4 select-none">3</span>
+        <h3 class="font-serif text-xl font-semibold text-dark mb-2">Projekt</h3>
+        <p class="text-dark/55 text-sm leading-relaxed">Izrađujemo preciznu projektnu dokumentaciju s vizualizacijama i svim potrebnim podlogama.</p>
+      </div>
+
+      <!-- Step 4 -->
+      <div class="step-wrap relative flex flex-col items-center text-center reveal reveal-delay-4">
+        <div class="step-line relative w-full flex justify-center mb-1 lg:mb-6">
+          <div class="relative z-10 w-14 h-14 rounded-full border-2 border-accent flex items-center justify-center bg-white shadow-md">
+            <svg width="24" height="24" fill="none" stroke="#2D6A4F" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+            </svg>
+          </div>
+        </div>
+        <span class="font-serif text-6xl font-bold text-accent/15 leading-none mb-3 lg:mb-4 select-none">4</span>
+        <h3 class="font-serif text-xl font-semibold text-dark mb-2">Realizacija</h3>
+        <p class="text-dark/55 text-sm leading-relaxed">Pratimo izvedbu do krajnjeg rezultata — od predaje dokumentacije do finalne realizacije.</p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════
+     [06] FEATURED PROJECTS
+════════════════════════════════════════════ -->
+<section id="projekti" class="py-24 bg-white">
+  <div class="max-w-7xl mx-auto px-6 lg:px-10">
+
+    <!-- Heading -->
+    <div class="text-center mb-4 reveal">
+      <span class="text-xs font-medium tracking-widest2 uppercase text-accent">Portfolio</span>
+      <h2 class="font-serif text-4xl lg:text-5xl text-dark mt-3 gold-line">Odabrani projekti</h2>
+    </div>
+    <p class="text-center text-dark/50 mt-6 mb-14 italic font-serif text-lg reveal">Svaki prostor je nova priča.</p>
+
+    <!-- Card track: flex-wrap grid on desktop, carousel on mobile (JS) -->
+    <div id="proj-viewport">
+      <div id="proj-track">
+
+        <!-- Project 1: Koncept uređenja -->
+        <!-- swap src with real project photo when available -->
+        <div class="proj-card group reveal reveal-delay-1">
+          <div class="overflow-hidden h-56">
+            <img src="https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=800&q=80"
+              alt="Obiteljski vrt, Sesvete" class="w-full h-full object-cover" loading="lazy" />
+          </div>
+          <div class="p-6">
+            <span class="text-xs font-medium tracking-widest uppercase text-accent">Koncept uređenja</span>
+            <h3 class="font-serif text-xl text-dark font-semibold mt-2 mb-2">Obiteljski vrt, Sesvete</h3>
+            <p class="text-dark/55 text-sm mb-4">Zagreb, Sesvete — Idejni projekt s 3D vizualizacijom i individualnim planom sadnje.</p>
+            <a href="#kontakt" class="group/cta inline-flex items-center gap-1 text-forest text-sm font-medium hover:gap-2 transition-all">
+              Pogledaj projekt
+              <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                class="group-hover/cta:translate-x-1 transition-transform"><path d="M2 7h8M7 3l4 4-4 4"/></svg>
+            </a>
+          </div>
+        </div>
+
+        <!-- Project 2: Održavanje i uređenje -->
+        <div class="proj-card group reveal reveal-delay-2">
+          <div class="overflow-hidden h-56">
+            <img src="https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=800&q=80"
+              alt="Poslovni park, Buzin" class="w-full h-full object-cover" loading="lazy" />
+          </div>
+          <div class="p-6">
+            <span class="text-xs font-medium tracking-widest uppercase text-accent">Održavanje i uređenje</span>
+            <h3 class="font-serif text-xl text-dark font-semibold mt-2 mb-2">Poslovni park, Buzin</h3>
+            <p class="text-dark/55 text-sm mb-4">Zagreb, Buzin — Godišnji ugovor održavanja s obnavljanjem sezonskih nasada.</p>
+            <a href="#kontakt" class="group/cta inline-flex items-center gap-1 text-forest text-sm font-medium hover:gap-2 transition-all">
+              Pogledaj projekt
+              <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                class="group-hover/cta:translate-x-1 transition-transform"><path d="M2 7h8M7 3l4 4-4 4"/></svg>
+            </a>
+          </div>
+        </div>
+
+        <!-- Project 3: 3D modeliranje -->
+        <div class="proj-card group reveal reveal-delay-3">
+          <div class="overflow-hidden h-56">
+            <img src="https://images.unsplash.com/photo-1503387762-592deb58ef4e?w=800&q=80"
+              alt="Stambena zgrada Sopot — 3D vizualizacija" class="w-full h-full object-cover" loading="lazy" />
+          </div>
+          <div class="p-6">
+            <span class="text-xs font-medium tracking-widest uppercase text-accent">3D modeliranje i vizualizacije</span>
+            <h3 class="font-serif text-xl text-dark font-semibold mt-2 mb-2">Stambena zgrada, Sopot</h3>
+            <p class="text-dark/55 text-sm mb-4">Zagreb, Sopot — 3D model krajobraznog uređenja okoliša stambenog objekta.</p>
+            <a href="#kontakt" class="group/cta inline-flex items-center gap-1 text-forest text-sm font-medium hover:gap-2 transition-all">
+              Pogledaj projekt
+              <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                class="group-hover/cta:translate-x-1 transition-transform"><path d="M2 7h8M7 3l4 4-4 4"/></svg>
+            </a>
+          </div>
+        </div>
+
+        <!-- Project 4: Prostorno planiranje -->
+        <div class="proj-card group reveal reveal-delay-1">
+          <div class="overflow-hidden h-56">
+            <img src="https://images.unsplash.com/photo-1568605114967-8130f3a36994?w=800&q=80"
+              alt="Prostorni plan Općine Jastrebarsko" class="w-full h-full object-cover" loading="lazy" />
+          </div>
+          <div class="p-6">
+            <span class="text-xs font-medium tracking-widest uppercase" style="color:#C9A84C;">Prostorno planiranje</span>
+            <h3 class="font-serif text-xl text-dark font-semibold mt-2 mb-2">Prostorni plan Općine Jastrebarsko</h3>
+            <p class="text-dark/55 text-sm mb-4">Jastrebarsko — Grafičke podloge i transformacijske tablice za ISPU sustav.</p>
+            <a href="#kontakt" class="group/cta inline-flex items-center gap-1 text-forest text-sm font-medium hover:gap-2 transition-all">
+              Pogledaj projekt
+              <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                class="group-hover/cta:translate-x-1 transition-transform"><path d="M2 7h8M7 3l4 4-4 4"/></svg>
+            </a>
+          </div>
+        </div>
+
+        <!-- Project 5: Fotogrametrija -->
+        <div class="proj-card group reveal reveal-delay-2">
+          <div class="overflow-hidden h-56">
+            <img src="https://images.unsplash.com/photo-1473968512647-3e447244af8f?w=800&q=80"
+              alt="Fotodokumentacija terena, Gorski Kotar" class="w-full h-full object-cover" loading="lazy" />
+          </div>
+          <div class="p-6">
+            <span class="text-xs font-medium tracking-widest uppercase" style="color:#C9A84C;">Fotogrametrija</span>
+            <h3 class="font-serif text-xl text-dark font-semibold mt-2 mb-2">Fotodokumentacija terena, Gorski Kotar</h3>
+            <p class="text-dark/55 text-sm mb-4">Gorski Kotar — Fotogrametrijski snimak šumskog terena za infrastrukturni projekt.</p>
+            <a href="#kontakt" class="group/cta inline-flex items-center gap-1 text-forest text-sm font-medium hover:gap-2 transition-all">
+              Pogledaj projekt
+              <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                class="group-hover/cta:translate-x-1 transition-transform"><path d="M2 7h8M7 3l4 4-4 4"/></svg>
+            </a>
+          </div>
+        </div>
+
+        <!-- Project 6: Zelena infrastruktura -->
+        <div class="proj-card group reveal reveal-delay-3">
+          <div class="overflow-hidden h-56">
+            <img src="https://images.unsplash.com/photo-1502082553048-f009c37129b9?w=800&q=80"
+              alt="Zelena terasa poslovnog centra, Utrina" class="w-full h-full object-cover" loading="lazy" />
+          </div>
+          <div class="p-6">
+            <span class="text-xs font-medium tracking-widest uppercase text-accent">Zelena infrastruktura</span>
+            <h3 class="font-serif text-xl text-dark font-semibold mt-2 mb-2">Zelena terasa, Utrina</h3>
+            <p class="text-dark/55 text-sm mb-4">Zagreb, Utrina — Projektiranje i izvedba zelene krovne terase poslovnog objekta.</p>
+            <a href="#kontakt" class="group/cta inline-flex items-center gap-1 text-forest text-sm font-medium hover:gap-2 transition-all">
+              Pogledaj projekt
+              <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                class="group-hover/cta:translate-x-1 transition-transform"><path d="M2 7h8M7 3l4 4-4 4"/></svg>
+            </a>
+          </div>
+        </div>
+
+      </div><!-- /proj-track -->
+    </div><!-- /proj-viewport -->
+
+    <!-- Mobile-only: arrows + pagination dots -->
+    <div id="proj-mobile-nav" class="md:hidden flex items-center justify-center gap-5 mt-7">
+
+      <button id="proj-mob-prev" aria-label="Prethodni projekt" disabled
+        class="flex w-9 h-9 flex-shrink-0 rounded-full border border-dark/15 bg-white items-center justify-center text-dark/40 hover:border-forest hover:text-forest transition-all duration-200 disabled:opacity-20 disabled:pointer-events-none">
+        <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="8 2 2 7 8 12"/>
+        </svg>
+      </button>
+
+      <div class="flex items-center gap-2.5">
+        <span class="proj-dot active" data-idx="0" role="button" aria-label="Projekt 1"></span>
+        <span class="proj-dot" data-idx="1" role="button" aria-label="Projekt 2"></span>
+        <span class="proj-dot" data-idx="2" role="button" aria-label="Projekt 3"></span>
+        <span class="proj-dot" data-idx="3" role="button" aria-label="Projekt 4"></span>
+        <span class="proj-dot" data-idx="4" role="button" aria-label="Projekt 5"></span>
+        <span class="proj-dot" data-idx="5" role="button" aria-label="Projekt 6"></span>
+      </div>
+
+      <button id="proj-mob-next" aria-label="Sljedeći projekt"
+        class="flex w-9 h-9 flex-shrink-0 rounded-full border border-dark/15 bg-white items-center justify-center text-dark/40 hover:border-forest hover:text-forest transition-all duration-200 disabled:opacity-20 disabled:pointer-events-none">
+        <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="4 2 10 7 4 12"/>
+        </svg>
+      </button>
+
+    </div><!-- /proj-mobile-nav -->
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════
+     [07] TESTIMONIALS
+════════════════════════════════════════════ -->
+<section class="py-24 bg-dark relative overflow-hidden">
+  <!-- Subtle radial light -->
+  <div class="absolute inset-0 opacity-10" style="background: radial-gradient(ellipse at 50% 0%, #52B788 0%, transparent 65%);"></div>
+
+  <div class="relative max-w-7xl mx-auto px-6 lg:px-10">
+
+    <!-- Heading -->
+    <div class="text-center mb-14 reveal">
+      <span class="text-xs font-medium tracking-widest2 uppercase text-accent">Reference</span>
+      <h2 class="font-serif text-4xl lg:text-5xl text-white mt-3 gold-line">Što kažu naši klijenti</h2>
+    </div>
+
+    <!-- Testimonials grid -->
+    <div class="grid md:grid-cols-3 gap-6">
+
+      <!-- T1 -->
+      <div class="testi-card rounded-2xl p-8 reveal reveal-delay-1">
+        <div class="font-serif text-5xl text-gold leading-none mb-4 select-none">"</div>
+        <p class="text-white/75 italic leading-relaxed mb-6 text-sm">
+          Suradnja s GreenPlanom bila je iznimno profesionalna. Projekt je završen u roku, a rezultat je premašio naša očekivanja.
+        </p>
+        <div class="flex items-center gap-3 pt-4 border-t border-white/10">
+          <div class="w-9 h-9 rounded-full bg-accent/20 flex items-center justify-center text-accent font-serif font-semibold text-sm">A</div>
+          <div>
+            <p class="text-white font-medium text-sm">Ana K.</p>
+            <p class="text-white/45 text-xs">Privatni klijent · Zagreb</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- T2 -->
+      <div class="testi-card rounded-2xl p-8 reveal reveal-delay-2">
+        <div class="font-serif text-5xl text-gold leading-none mb-4 select-none">"</div>
+        <p class="text-white/75 italic leading-relaxed mb-6 text-sm">
+          Preciznost i brzina kojom su izradili dokumentaciju za naš prostorni plan bila je impresivna. Preporučujemo svima koji traže ozbiljnog partnera.
+        </p>
+        <div class="flex items-center gap-3 pt-4 border-t border-white/10">
+          <div class="w-9 h-9 rounded-full bg-accent/20 flex items-center justify-center text-accent font-serif font-semibold text-sm">M</div>
+          <div>
+            <p class="text-white font-medium text-sm">Marko V.</p>
+            <p class="text-white/45 text-xs">Voditelj projekata · Grad XY</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- T3 -->
+      <div class="testi-card rounded-2xl p-8 reveal reveal-delay-3">
+        <div class="font-serif text-5xl text-gold leading-none mb-4 select-none">"</div>
+        <p class="text-white/75 italic leading-relaxed mb-6 text-sm">
+          Konačno smo dobili ono što smo zamišljali — uređen prostor koji diše i funkcionira. Svaka detalj je promišljena.
+        </p>
+        <div class="flex items-center gap-3 pt-4 border-t border-white/10">
+          <div class="w-9 h-9 rounded-full bg-accent/20 flex items-center justify-center text-accent font-serif font-semibold text-sm">T</div>
+          <div>
+            <p class="text-white font-medium text-sm">Tomislav B.</p>
+            <p class="text-white/45 text-xs">Vlasnik poslovnih prostora · Zagreb</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════
+     [08] ABOUT
+════════════════════════════════════════════ -->
+<section id="o-nama" class="py-24 bg-white">
+  <div class="max-w-7xl mx-auto px-6 lg:px-10">
+    <div class="grid lg:grid-cols-2 gap-14 items-center">
+
+      <!-- Text -->
+      <div class="reveal">
+        <span class="text-xs font-medium tracking-widest2 uppercase text-accent">O nama</span>
+        <h2 class="font-serif text-4xl lg:text-5xl text-dark mt-3 mb-7 leading-tight">
+          Stručnost koja<br />gradi prostor
+        </h2>
+
+        <div class="space-y-4 text-dark/65 leading-relaxed mb-8">
+          <p>
+            GreenPlan je osnovan s vizijom da krajobrazna arhitektura i prostorno planiranje budu dostupni svima koji žele prostor koji ima smisao — estetski i funkcionalno.
+          </p>
+          <p>
+            Naš tim kombinira stručno znanje krajobraznih arhitekata s iskustvom u izradi prostorne dokumentacije, pružajući cjelovitu uslugu od ideje do realizacije.
+          </p>
+          <p>
+            Svaki projekt tretiramo kao prioritet — s punom predanošću, preciznošću i poštovanjem prema prirodi i prostoru koji nam je povjeren.
+          </p>
+        </div>
+
+        <!-- Motto -->
+        <blockquote class="border-l-2 border-gold pl-5 mb-8">
+          <p class="font-serif italic text-dark/60 text-lg">
+            "Prostor koji govori — planiran do detalja."
+          </p>
+        </blockquote>
+
+        <a href="#kontakt" class="inline-flex items-center gap-2 px-6 py-3 bg-forest text-white text-sm font-medium rounded-lg hover:bg-accent transition-colors">
+          Kontaktirajte nas
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M3 8h10M9 4l4 4-4 4"/>
+          </svg>
+        </a>
+      </div>
+
+      <!-- Image -->
+      <div class="relative reveal reveal-delay-2">
+        <div class="rounded-2xl overflow-hidden shadow-2xl">
+          <img
+            src="https://images.unsplash.com/photo-1542744173-8e7e53415bb0?w=600&q=80"
+            alt="GreenPlan tim"
+            class="w-full h-96 object-cover"
+          />
+        </div>
+        <!-- Decorative offset box -->
+        <div class="absolute -bottom-4 -left-4 w-32 h-32 rounded-xl border-2 border-gold/30 -z-10"></div>
+        <div class="absolute -top-4 -right-4 w-20 h-20 rounded-full bg-forest-light -z-10"></div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════
+     [09] BLOG PREVIEW
+════════════════════════════════════════════ -->
+<section id="blog" class="py-24 bg-offwhite">
+  <div class="max-w-7xl mx-auto px-6 lg:px-10">
+
+    <!-- Heading -->
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12 reveal">
+      <div>
+        <span class="text-xs font-medium tracking-widest2 uppercase text-accent">Znanje i savjeti</span>
+        <h2 class="font-serif text-4xl lg:text-5xl text-dark mt-3">Iz našeg bloga</h2>
+      </div>
+      <a href="#" class="text-forest text-sm font-medium hover:text-accent transition-colors self-start sm:self-auto">
+        Svi članci →
+      </a>
+    </div>
+
+    <!-- Cards -->
+    <div class="grid md:grid-cols-2 gap-8">
+
+      <!-- Blog 1 -->
+      <article class="bg-white rounded-2xl overflow-hidden group hover:shadow-lg transition-shadow reveal reveal-delay-1">
+        <div class="overflow-hidden h-48">
+          <img
+            src="https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=600&q=80"
+            alt="Tajne bujnog vrta"
+            class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+          />
+        </div>
+        <div class="p-7">
+          <span class="text-xs font-medium tracking-widest uppercase text-accent">Krajobrazna arhitektura</span>
+          <h3 class="font-serif text-xl text-dark font-semibold mt-2 mb-3 leading-snug">
+            Tajne bujnog vrta: Vodič kroz prihranu biljaka i prirodna gnojiva
+          </h3>
+          <p class="text-dark/55 text-sm leading-relaxed mb-5">
+            Ključ uspjeha ne leži samo u vodi i suncu, već u onome što se nalazi pod površinom — saznajte kako prehrana tla mijenja sve.
+          </p>
+          <a href="#" class="inline-flex items-center gap-1 text-forest text-sm font-medium hover:gap-2 transition-all group">
+            Pročitaj više
+            <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" class="group-hover:translate-x-1 transition-transform">
+              <path d="M2 7h8M7 3l4 4-4 4"/>
+            </svg>
+          </a>
+        </div>
+      </article>
+
+      <!-- Blog 2 -->
+      <article class="bg-white rounded-2xl overflow-hidden group hover:shadow-lg transition-shadow reveal reveal-delay-2">
+        <div class="overflow-hidden h-48">
+          <img
+            src="https://images.unsplash.com/photo-1574152816524-e4b9a98d9f7b?w=600&q=80"
+            alt="Permakulturni dizajn"
+            class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+          />
+        </div>
+        <div class="p-7">
+          <span class="text-xs font-medium tracking-widest uppercase text-accent">Dizajn prostora</span>
+          <h3 class="font-serif text-xl text-dark font-semibold mt-2 mb-3 leading-snug">
+            Permakulturni dizajn za male vrtove: Kako isplanirati savršen prostor
+          </h3>
+          <p class="text-dark/55 text-sm leading-relaxed mb-5">
+            Permakultura je mnogo više od vrtlarenja — naučite kako primijeniti njezina načela u malim, urbanim prostorima.
+          </p>
+          <a href="#" class="inline-flex items-center gap-1 text-forest text-sm font-medium hover:gap-2 transition-all group">
+            Pročitaj više
+            <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" class="group-hover:translate-x-1 transition-transform">
+              <path d="M2 7h8M7 3l4 4-4 4"/>
+            </svg>
+          </a>
+        </div>
+      </article>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════
+     [10] FINAL CTA + FORM
+════════════════════════════════════════════ -->
+<section id="kontakt" class="py-24 relative overflow-hidden" style="background: linear-gradient(135deg, #2D6A4F 0%, #1B2A24 100%);">
+
+  <!-- Background texture -->
+  <div class="absolute inset-0 opacity-5" style="background-image: url(\"data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='1'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E\");"></div>
+
+  <div class="relative max-w-7xl mx-auto px-6 lg:px-10">
+
+    <!-- Heading -->
+    <div class="text-center mb-14 reveal">
+      <span class="text-xs font-medium tracking-widest2 uppercase text-accent">Kontakt</span>
+      <h2 class="font-serif text-4xl lg:text-5xl text-white mt-3 mb-4">Recite nam što trebate</h2>
+      <p class="text-white/60 max-w-xl mx-auto leading-relaxed">
+        Bez obaveza — samo nam opišite vaš projekt i javit ćemo se u roku 24 sata.
+      </p>
+    </div>
+
+    <div class="grid lg:grid-cols-5 gap-10 items-start">
+
+      <!-- Form (3/5) -->
+      <div class="lg:col-span-3 reveal reveal-delay-1">
+        <form class="bg-white rounded-2xl p-8 shadow-2xl" novalidate onsubmit="handleSubmit(event)">
+
+          <div class="grid sm:grid-cols-2 gap-5 mb-5">
+            <div>
+              <label class="block text-xs font-medium text-dark/60 uppercase tracking-widest mb-2">Ime i prezime</label>
+              <input
+                type="text"
+                required
+                placeholder="Vaše ime"
+                class="gp-input w-full px-4 py-3 rounded-lg border border-dark/15 text-dark text-sm bg-offwhite/60 transition-all"
+              />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-dark/60 uppercase tracking-widest mb-2">Email adresa</label>
+              <input
+                type="email"
+                required
+                placeholder="vas@email.com"
+                class="gp-input w-full px-4 py-3 rounded-lg border border-dark/15 text-dark text-sm bg-offwhite/60 transition-all"
+              />
+            </div>
+          </div>
+
+          <div class="mb-5">
+            <label class="block text-xs font-medium text-dark/60 uppercase tracking-widest mb-2">Vrsta upita</label>
+            <select class="gp-input w-full px-4 py-3 rounded-lg border border-dark/15 text-dark text-sm bg-offwhite/60 transition-all appearance-none cursor-pointer">
+              <option value="">Odaberite vrstu upita...</option>
+              <option value="krajobrazna">Krajobrazna arhitektura</option>
+              <option value="prostorno">Prostorno planiranje</option>
+              <option value="ostalo">Ostalo</option>
+            </select>
+          </div>
+
+          <div class="mb-7">
+            <label class="block text-xs font-medium text-dark/60 uppercase tracking-widest mb-2">Kratki opis projekta</label>
+            <textarea
+              rows="4"
+              placeholder="Opišite ukratko što trebate — lokacija, veličina, rok, specifičnosti..."
+              class="gp-input w-full px-4 py-3 rounded-lg border border-dark/15 text-dark text-sm bg-offwhite/60 transition-all resize-none"
+            ></textarea>
+          </div>
+
+          <button
+            type="submit"
+            class="w-full py-4 bg-dark text-white font-medium rounded-lg hover:bg-forest transition-colors flex items-center justify-center gap-2 group"
+          >
+            Pošalji upit
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" class="group-hover:translate-x-1 transition-transform">
+              <path d="M3 9h12M11 5l4 4-4 4"/>
+            </svg>
+          </button>
+
+          <p id="form-msg" class="hidden text-center text-forest text-sm mt-4 font-medium"></p>
+        </form>
+      </div>
+
+      <!-- Contact info (2/5) -->
+      <div class="lg:col-span-2 flex flex-col gap-5 reveal reveal-delay-2">
+
+        <!-- Card -->
+        <div class="bg-white/8 border border-white/15 rounded-2xl p-7 backdrop-blur-sm">
+          <h3 class="font-serif text-white text-xl font-semibold mb-6">Direktan kontakt</h3>
+
+          <div class="space-y-5">
+            <div class="flex items-start gap-4">
+              <div class="w-10 h-10 rounded-lg bg-accent/20 flex items-center justify-center flex-shrink-0">
+                <svg width="18" height="18" fill="none" stroke="#52B788" stroke-width="1.6" stroke-linecap="round">
+                  <path d="M4 4h12c1.1 0 2 .9 2 2v8c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+                  <polyline points="22,6 12,13 2,6"/>
+                </svg>
+              </div>
+              <div>
+                <p class="text-white/45 text-xs uppercase tracking-widest mb-0.5">Email</p>
+                <a href="mailto:info@greenplan.hr" class="text-white hover:text-accent transition-colors text-sm">info@greenplan.hr</a>
+              </div>
+            </div>
+
+            <div class="flex items-start gap-4">
+              <div class="w-10 h-10 rounded-lg bg-accent/20 flex items-center justify-center flex-shrink-0">
+                <svg width="18" height="18" fill="none" stroke="#52B788" stroke-width="1.6" stroke-linecap="round">
+                  <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 1.27h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.91a16 16 0 0 0 6.06 6.06l.91-.91a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 21.73 16.92z"/>
+                </svg>
+              </div>
+              <div>
+                <p class="text-white/45 text-xs uppercase tracking-widest mb-0.5">Telefon</p>
+                <a href="tel:+385953544426" class="text-white hover:text-accent transition-colors text-sm">+385 95 354 4426</a>
+              </div>
+            </div>
+
+            <div class="flex items-start gap-4">
+              <div class="w-10 h-10 rounded-lg bg-accent/20 flex items-center justify-center flex-shrink-0">
+                <svg width="18" height="18" fill="none" stroke="#52B788" stroke-width="1.6" stroke-linecap="round">
+                  <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+                  <circle cx="12" cy="10" r="3"/>
+                </svg>
+              </div>
+              <div>
+                <p class="text-white/45 text-xs uppercase tracking-widest mb-0.5">Lokacija</p>
+                <p class="text-white text-sm">Dragutina Albrechta 32<br />Zagreb, Hrvatska</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Response time badge -->
+        <div class="bg-accent/15 border border-accent/25 rounded-xl p-5 flex items-center gap-4">
+          <div class="w-10 h-10 rounded-full bg-accent/20 flex items-center justify-center flex-shrink-0">
+            <svg width="18" height="18" fill="none" stroke="#52B788" stroke-width="1.6" stroke-linecap="round">
+              <circle cx="12" cy="12" r="10"/>
+              <polyline points="12 6 12 12 16 14"/>
+            </svg>
+          </div>
+          <div>
+            <p class="text-white font-medium text-sm">Odgovaramo u roku 24 sata</p>
+            <p class="text-white/50 text-xs mt-0.5">Radnim danima 8:00 – 17:00</p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════
+     [11] FOOTER
+════════════════════════════════════════════ -->
+<footer class="bg-dark">
+
+  <!-- Gold separator -->
+  <div class="h-px w-full" style="background: linear-gradient(90deg, transparent, #C9A84C, transparent);"></div>
+
+  <div class="max-w-7xl mx-auto px-6 lg:px-10 py-14">
+    <div class="grid md:grid-cols-3 gap-10">
+
+      <!-- Logo + tagline -->
+      <div>
+        <a href="#" class="font-serif text-2xl font-semibold text-white">
+          Green<span class="text-accent">Plan</span>
+        </a>
+        <p class="text-white/40 text-sm mt-3 leading-relaxed max-w-xs">
+          Krajobrazna arhitektura i prostorno planiranje za prostor koji ima smisao.
+        </p>
+        <p class="text-white/25 text-xs mt-4 italic font-serif">"Prostor koji govori — planiran do detalja."</p>
+      </div>
+
+      <!-- Links -->
+      <div class="flex flex-col gap-3">
+        <p class="text-white/40 text-xs font-medium tracking-widest uppercase mb-1">Navigacija</p>
+        <a href="#usluge"   class="text-white/60 hover:text-white text-sm transition-colors">Usluge</a>
+        <a href="#projekti" class="text-white/60 hover:text-white text-sm transition-colors">Projekti</a>
+        <a href="#o-nama"   class="text-white/60 hover:text-white text-sm transition-colors">O nama</a>
+        <a href="#blog"     class="text-white/60 hover:text-white text-sm transition-colors">Blog</a>
+        <a href="#kontakt"  class="text-white/60 hover:text-white text-sm transition-colors">Kontakt</a>
+      </div>
+
+      <!-- Contact -->
+      <div class="flex flex-col gap-3">
+        <p class="text-white/40 text-xs font-medium tracking-widest uppercase mb-1">Kontakt</p>
+        <a href="mailto:info@greenplan.hr" class="text-white/60 hover:text-white text-sm transition-colors">info@greenplan.hr</a>
+        <a href="tel:+385953544426"        class="text-white/60 hover:text-white text-sm transition-colors">+385 95 354 4426</a>
+        <p class="text-white/40 text-sm">Dragutina Albrechta 32<br />Zagreb, Hrvatska</p>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Bottom bar -->
+  <div class="border-t border-white/8 py-5 px-6 lg:px-10">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-2 text-white/30 text-xs">
+      <p>© 2025 GreenPlan, obrt za usluge · Stjepan Večerin</p>
+      <p>Sva prava pridržana</p>
+    </div>
+  </div>
+</footer>
+
+
+<!-- ═══════════════════════════════════════════
+     JAVASCRIPT
+════════════════════════════════════════════ -->
+<script>
+  /* ── Navbar scroll behaviour ── */
+  const navbar = document.getElementById('navbar');
+  const hero   = document.getElementById('hero');
+
+  const navObserver = new IntersectionObserver(
+    ([entry]) => {
+      if (entry.isIntersecting) {
+        navbar.classList.remove('scrolled');
+        // Restore white text on transparent bg
+        navbar.querySelectorAll('.nav-link').forEach(el => {
+          el.style.color = '';
+        });
+        navbar.querySelector('.nav-logo').style.color = '';
+      } else {
+        navbar.classList.add('scrolled');
+        navbar.querySelectorAll('.nav-link').forEach(el => {
+          el.style.color = '#1B2A24';
+        });
+        navbar.querySelector('.nav-logo').style.color = '#1B2A24';
+      }
+    },
+    { threshold: 0.15 }
+  );
+  navObserver.observe(hero);
+
+  /* ── Mobile hamburger ── */
+  const hamburger   = document.getElementById('hamburger');
+  const mobileMenu  = document.getElementById('mobile-menu');
+  let menuOpen = false;
+
+  hamburger.addEventListener('click', () => {
+    menuOpen = !menuOpen;
+    mobileMenu.classList.toggle('open', menuOpen);
+  });
+
+  // Close menu on link click
+  mobileMenu.querySelectorAll('a').forEach(link => {
+    link.addEventListener('click', () => {
+      menuOpen = false;
+      mobileMenu.classList.remove('open');
+    });
+  });
+
+  /* ── Scroll reveal ── */
+  const revealObserver = new IntersectionObserver(
+    (entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+        }
+      });
+    },
+    { threshold: 0.12, rootMargin: '0px 0px -40px 0px' }
+  );
+
+  document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+  /* ── Smooth scroll for anchor links ── */
+  document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+    anchor.addEventListener('click', (e) => {
+      const target = document.querySelector(anchor.getAttribute('href'));
+      if (target) {
+        e.preventDefault();
+        const offset = 80; // navbar height
+        const top = target.getBoundingClientRect().top + window.scrollY - offset;
+        window.scrollTo({ top, behavior: 'smooth' });
+      }
+    });
+  });
+
+  /* ── Services Carousel ── */
+  (function () {
+    var viewport    = document.getElementById('svc-viewport');
+    var track       = document.getElementById('svc-track');
+    var prevBtn     = document.getElementById('svc-prev');
+    var nextBtn     = document.getElementById('svc-next');
+    var mobPrevBtn  = document.getElementById('svc-mob-prev');
+    var mobNextBtn  = document.getElementById('svc-mob-next');
+    var dots        = Array.from(document.querySelectorAll('.svc-dot'));
+    if (!track || !viewport) return;
+
+    var cards    = Array.from(track.querySelectorAll('.svc-card'));
+    var GAP_D    = 24;   // desktop gap px
+    var VISIBLE  = 3;    // desktop visible cards
+    var MAX_D    = cards.length - VISIBLE;  // 3
+    var MAX_M    = cards.length - 1;        // 5
+
+    var currentIdx = 0;
+    var isDesktop  = false;
+    var touchX0    = 0;
+
+    /* ── card width for current mode ── */
+    function cardW() {
+      if (isDesktop) return (viewport.offsetWidth - GAP_D * (VISIBLE - 1)) / VISIBLE;
+      return viewport.offsetWidth;   // full-width on mobile
+    }
+    function gap() { return isDesktop ? GAP_D : 0; }
+    function maxIdx() { return isDesktop ? MAX_D : MAX_M; }
+
+    /* ── apply sizes ── */
+    function applyWidths() {
+      var w = cardW();
+      cards.forEach(function (c) { c.style.width = w + 'px'; });
+      // ensure track gap matches mode
+      track.style.gap = gap() + 'px';
+    }
+
+    /* ── navigate ── */
+    function goTo(idx, animate) {
+      currentIdx = Math.max(0, Math.min(idx, maxIdx()));
+      if (animate === false) track.style.transition = 'none';
+      track.style.transform = 'translateX(-' + currentIdx * (cardW() + gap()) + 'px)';
+      if (animate === false) requestAnimationFrame(function () { track.style.transition = ''; });
+
+      // desktop arrows
+      prevBtn.disabled = currentIdx === 0;
+      nextBtn.disabled = currentIdx === maxIdx();
+
+      // mobile arrows
+      mobPrevBtn.disabled = currentIdx === 0;
+      mobNextBtn.disabled = currentIdx === maxIdx();
+
+      // dots (always, both modes — on desktop dots are hidden via lg:hidden)
+      dots.forEach(function (d, i) {
+        d.classList.toggle('active', i === currentIdx);
+      });
+    }
+
+    /* ── init desktop ── */
+    function initDesktop() {
+      isDesktop = true;
+      applyWidths();
+      var clamped = Math.min(currentIdx, MAX_D);
+      goTo(clamped, false);
+    }
+
+    /* ── init mobile ── */
+    function initMobile() {
+      isDesktop = false;
+      applyWidths();
+      var clamped = Math.min(currentIdx, MAX_M);
+      goTo(clamped, false);
+    }
+
+    /* ── resize ── */
+    function handleResize() {
+      if (window.innerWidth >= 1024) { initDesktop(); }
+      else { initMobile(); }
+    }
+
+    /* ── desktop arrows ── */
+    prevBtn.addEventListener('click', function () { goTo(currentIdx - 1, true); });
+    nextBtn.addEventListener('click', function () { goTo(currentIdx + 1, true); });
+
+    /* ── mobile arrows ── */
+    mobPrevBtn.addEventListener('click', function () { goTo(currentIdx - 1, true); });
+    mobNextBtn.addEventListener('click', function () { goTo(currentIdx + 1, true); });
+
+    /* ── dot clicks ── */
+    dots.forEach(function (d) {
+      d.addEventListener('click', function () {
+        goTo(parseInt(d.dataset.idx, 10), true);
+      });
+    });
+
+    /* ── swipe (mobile) ── */
+    viewport.addEventListener('touchstart', function (e) {
+      touchX0 = e.touches[0].clientX;
+    }, { passive: true });
+
+    viewport.addEventListener('touchend', function (e) {
+      if (isDesktop) return;
+      var dx = e.changedTouches[0].clientX - touchX0;
+      if (Math.abs(dx) > 44) {
+        goTo(currentIdx + (dx < 0 ? 1 : -1), true);
+      }
+    }, { passive: true });
+
+    window.addEventListener('resize', handleResize);
+    handleResize();
+  })();
+
+  /* ── Projects mobile carousel ── */
+  (function () {
+    var viewport   = document.getElementById('proj-viewport');
+    var track      = document.getElementById('proj-track');
+    var mobPrev    = document.getElementById('proj-mob-prev');
+    var mobNext    = document.getElementById('proj-mob-next');
+    var dots       = Array.from(document.querySelectorAll('.proj-dot'));
+    var cards      = Array.from(track.querySelectorAll('.proj-card'));
+    var MAX        = cards.length - 1; // 5
+    var currentIdx = 0;
+    var touchX0    = 0;
+    var active     = false;
+
+    function cardW() { return viewport.offsetWidth; }
+
+    function applyCardWidths() {
+      var w = cardW();
+      cards.forEach(function (c) { c.style.width = w + 'px'; });
+      track.style.gap = '0px';
+    }
+
+    function goTo(idx, animate) {
+      currentIdx = Math.max(0, Math.min(idx, MAX));
+      if (animate === false) track.style.transition = 'none';
+      track.style.transform = 'translateX(-' + currentIdx * cardW() + 'px)';
+      if (animate === false) requestAnimationFrame(function () { track.style.transition = ''; });
+      mobPrev.disabled = currentIdx === 0;
+      mobNext.disabled = currentIdx === MAX;
+      dots.forEach(function (d, i) { d.classList.toggle('active', i === currentIdx); });
+    }
+
+    function enableMobile() {
+      active = true;
+      applyCardWidths();
+      goTo(Math.min(currentIdx, MAX), false);
+    }
+
+    function disableMobile() {
+      active = false;
+      // Reset inline styles so CSS grid takes over
+      cards.forEach(function (c) { c.style.width = ''; });
+      track.style.transform = '';
+      track.style.gap = '';
+    }
+
+    function handleResize() {
+      if (window.innerWidth < 768) {
+        enableMobile();
+      } else {
+        disableMobile();
+      }
+    }
+
+    mobPrev.addEventListener('click', function () { if (active) goTo(currentIdx - 1, true); });
+    mobNext.addEventListener('click', function () { if (active) goTo(currentIdx + 1, true); });
+    dots.forEach(function (d) {
+      d.addEventListener('click', function () { if (active) goTo(parseInt(d.dataset.idx, 10), true); });
+    });
+
+    viewport.addEventListener('touchstart', function (e) {
+      touchX0 = e.touches[0].clientX;
+    }, { passive: true });
+    viewport.addEventListener('touchend', function (e) {
+      if (!active) return;
+      var dx = e.changedTouches[0].clientX - touchX0;
+      if (Math.abs(dx) > 44) { goTo(currentIdx + (dx < 0 ? 1 : -1), true); }
+    }, { passive: true });
+
+    window.addEventListener('resize', handleResize);
+    handleResize();
+  })();
+
+  /* ── Form submission ── */
+  function handleSubmit(e) {
+    e.preventDefault();
+    const btn = e.target.querySelector('button[type="submit"]');
+    const msg = document.getElementById('form-msg');
+
+    btn.disabled = true;
+    btn.textContent = 'Slanje...';
+
+    // Simulate async submit (replace with real endpoint / Formspree)
+    setTimeout(() => {
+      btn.textContent = 'Poslano ✓';
+      btn.style.background = '#52B788';
+      msg.textContent = 'Hvala! Javit ćemo vam se u roku 24 sata.';
+      msg.classList.remove('hidden');
+      e.target.reset();
+
+      setTimeout(() => {
+        btn.disabled = false;
+        btn.textContent = 'Pošalji upit';
+        btn.style.background = '';
+        msg.classList.add('hidden');
+      }, 5000);
+    }, 1200);
+  }
+</script>
+
+</body>
+</html>
